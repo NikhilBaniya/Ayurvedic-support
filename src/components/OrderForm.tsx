@@ -1,8 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Language, OrderFormData, PackageTier } from "../types";
+import { Language, OrderFormData } from "../types";
 import { translations } from "../data/translations";
-import { SuccessModal } from "./SuccessModal";
 import {
   ShoppingCart,
   Truck,
@@ -53,11 +52,6 @@ export const OrderForm: React.FC<OrderFormProps> = ({ currentLang }) => {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submittedOrder, setSubmittedOrder] = useState<OrderFormData | null>(
-    null,
-  );
-  const [submittedTier, setSubmittedTier] = useState<PackageTier | null>(null);
-  const [orderModalOpen, setOrderModalOpen] = useState(false);
 
   // Fixed preset options (1 and 2 bottles)
   const presetOptions: BottleOption[] = [
@@ -174,25 +168,6 @@ export const OrderForm: React.FC<OrderFormProps> = ({ currentLang }) => {
     setIsSubmitting(true);
 
     try {
-      const currentTierSnapshot: PackageTier = {
-        name: {
-          ne: `${formatNumber(quantity)} ${t.bottleUnit}`,
-          en: `${quantity} ${t.bottleUnit}`,
-        },
-        subtitle: {
-          ne: `${formatNumber(quantity * 150)} ग्राम`,
-          en: `${quantity * 150}g Total`,
-        },
-        bottles: quantity,
-        recommendedFor: {
-          ne: "दैनिक आयुर्वेदिक हेरचाह",
-          en: "Daily आयुर्वेदिक Care",
-        },
-        originalPrice: currentPricing.originalPrice,
-        price: currentPricing.price,
-        savings: currentPricing.savings,
-      };
-
       const response = await fetch("/api/order", {
         method: "POST",
         headers: {
@@ -213,45 +188,27 @@ export const OrderForm: React.FC<OrderFormProps> = ({ currentLang }) => {
         throw new Error(result.message || "Failed to submit order");
       }
 
-      setSubmittedOrder({ ...formData });
-      setSubmittedTier(currentTierSnapshot);
-      setOrderModalOpen(true);
+      // Thank-you page ko lagi order details save garne
+      sessionStorage.setItem(
+        "lastOrder",
+        JSON.stringify({
+          orderId: String(Date.now()),
+          fullName: formData.fullName,
+          phoneNumber: formData.phoneNumber,
+          fullAddress: formData.fullAddress,
+          quantity,
+          totalPrice: currentPricing.price,
+          lang: currentLang,
+        }),
+      );
 
-      setFormData({
-        fullName: "",
-        phoneNumber: "",
-        fullAddress: "",
-        packageId: "2-bottles",
-      });
-
-      setQuantity(2);
-      setErrors({});
+      // Full page load: Pixel PageView naya URL (/thank-you) ma fire hunxa
+      window.location.assign("/thank-you");
     } catch (error) {
       console.error("Order submission failed:", error);
       alert("Unable to submit order. Please try again.");
-    } finally {
       setIsSubmitting(false);
     }
-  };
-
-  // Adapter for SuccessModal
-  const selectedTierAdapter: PackageTier = {
-    name: {
-      ne: `${formatNumber(quantity)} ${t.bottleUnit}`,
-      en: `${quantity} ${t.bottleUnit}`,
-    },
-    subtitle: {
-      ne: `${formatNumber(quantity * 150)} ग्राम`,
-      en: `${quantity * 150}g Total`,
-    },
-    bottles: quantity,
-    recommendedFor: {
-      ne: "दैनिक आयुर्वेदिक हेरचाह",
-      en: "Daily Ayurvedic Care",
-    },
-    originalPrice: currentPricing.originalPrice,
-    price: currentPricing.price,
-    savings: currentPricing.savings,
   };
 
   return (
@@ -309,7 +266,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ currentLang }) => {
                       alt="Kidney Stone Churna Bottle"
                       width="64"
                       height="64"
-                        onContextMenu={(e) => e.preventDefault()}
+                      onContextMenu={(e) => e.preventDefault()}
                       loading="lazy"
                       decoding="async"
                       className="max-h-full max-w-full object-contain filter drop-shadow-sm"
@@ -438,7 +395,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ currentLang }) => {
               transition={{ duration: 0.6, ease: "easeOut" as const }}
               className="lg:col-span-7"
             >
-                <div
+              <div
                 id="order-packages"
                 className="scroll-mt-20 sm:scroll-mt-24 bg-[#ffffff] rounded-[28px] p-6 sm:p-8 border border-[#e6dcce] shadow-[0_2px_8px_rgba(90,70,40,0.03)] space-y-7"
               >
@@ -745,15 +702,6 @@ export const OrderForm: React.FC<OrderFormProps> = ({ currentLang }) => {
           </div>
         </form>
       </div>
-
-      {/* Confirmation Modal */}
-      <SuccessModal
-        isOpen={orderModalOpen}
-        onClose={() => setOrderModalOpen(false)}
-        orderData={submittedOrder}
-        selectedTier={submittedTier || selectedTierAdapter}
-        currentLang={currentLang}
-      />
     </section>
   );
 };
