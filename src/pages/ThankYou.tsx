@@ -106,22 +106,6 @@ export default function ThankYou() {
             </div>
           </div>
         )}
-
-        <div className="flex items-center justify-center gap-2 text-xs text-[#35571b] font-medium">
-          <Truck className="w-4 h-4" />
-          <span>
-            {lang === "ne"
-              ? "काठमाडौँ उपत्यकाभित्र २४ घण्टा र बाहिर २-३ दिनभित्र डेलिभरी हुनेछ।"
-              : "Dispatch within 24h. Express doorstep arrival in 2-3 business days."}
-          </span>
-        </div>
-
-        <a
-          href="/"
-          className="block w-full py-3.5 px-6 rounded-xl font-bold text-white bg-[#35571b] hover:bg-[#284314] transition-colors"
-        >
-          {lang === "ne" ? "गृहपृष्ठमा फर्कनुहोस्" : "Back to Home"}
-        </a>
       </div>
     </div>
   );
