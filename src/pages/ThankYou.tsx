@@ -38,8 +38,7 @@ export default function ThankYou() {
 
     // Refresh garda Purchase feri count nahos
     if (sessionStorage.getItem("purchaseTracked") === order.orderId) return;
-
-       window.fbq?.("track", "Lead", {
+    window.fbq?.("track", "Purchase", {
       value: order.totalPrice,
       currency: "NPR",
       num_items: order.quantity,
