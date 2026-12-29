@@ -58,7 +58,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ currentLang }) => {
     { qty: 1, price: 1550, originalPrice: 1550, savings: 0 },
     {
       qty: 2,
-      price: 3100,
+      price: 3000,
       originalPrice: 3100,
       savings: 300,
       badgeType: "popular",
