@@ -55,11 +55,11 @@ export const OrderForm: React.FC<OrderFormProps> = ({ currentLang }) => {
 
   // Fixed preset options (1 and 2 bottles)
   const presetOptions: BottleOption[] = [
-    { qty: 1, price: 1750, originalPrice: 1750, savings: 0 },
+    { qty: 1, price: 1550, originalPrice: 1550, savings: 0 },
     {
       qty: 2,
-      price: 3200,
-      originalPrice: 3500,
+      price: 2800,
+      originalPrice: 3100,
       savings: 300,
       badgeType: "popular",
     },
@@ -71,11 +71,11 @@ export const OrderForm: React.FC<OrderFormProps> = ({ currentLang }) => {
     if (preset) return preset;
 
     // For custom quantities > 2
-    const unitPrice = 1750;
+    const unitPrice = 1550;
 
     const originalPrice = qty * unitPrice;
 
-    const price = qty * 1600;
+    const price = qty * 1400;
 
     const savings = originalPrice - price;
     return { qty, price, originalPrice, savings };
@@ -300,7 +300,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ currentLang }) => {
                   <div className="flex justify-between items-center text-[#635a52]">
                     <span>{t.unitPriceLabel}</span>
                     <span className="font-mono text-xl font-semibold text-[#1e1b18]">
-                      रु. {formatNumber(1750)}
+                      रु. {formatNumber(1550)}
                     </span>
                   </div>
 
@@ -705,3 +705,4 @@ export const OrderForm: React.FC<OrderFormProps> = ({ currentLang }) => {
     </section>
   );
 };
+
